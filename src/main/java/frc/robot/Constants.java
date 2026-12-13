@@ -1,0 +1,125 @@
+// Copyright (c) FIRST and other WPILib contributors.
+// Open Source Software; you can modify and/or share it under the terms of
+// the WPILib BSD license file in the root directory of this project.
+
+package frc.robot;
+
+import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
+
+/**
+ * Robot-wide numerical constants. Nothing functional belongs here.
+ *
+ * <p>WPILib coordinate convention: +X points toward the FRONT of the robot, +Y points to the
+ * robot's LEFT, and positive rotation is COUNTER-CLOCKWISE when viewed from above.
+ */
+public final class Constants {
+  private Constants() {}
+
+  public static final class OperatorConstants {
+    public static final int kDriverControllerPort = 0;
+
+    // Stick values inside this band are treated as zero. Outside it, the output is rescaled so
+    // it starts smoothly from 0 instead of jumping (MathUtil.applyDeadband).
+    // Raise this if your controller drifts.
+    public static final double kDriveDeadband = 0.1;
+
+    // Fraction of the robot's max speed the driver can command (0.75 = 75%, same as before).
+    public static final double kTeleopSpeedScale = 0.75;
+    public static final double kTeleopRotationScale = 0.75;
+
+    // Joystick slew rate limits, in "stick units per second". 3.0 means going from 0 to full
+    // stick takes ~0.33 s. This is what stops the wheels from chirping/skipping when you
+    // reverse direction. Lower = smoother but less responsive.
+    public static final double kTranslationSlewRate = 3.0;
+    public static final double kRotationSlewRate = 3.0;
+  }
+
+  public static final class DriveConstants {
+    // ---------------- CAN IDs (matches the physical robot) ----------------
+    public static final int kFrontLeftDrivingCanId = 1;
+    public static final int kFrontLeftTurningCanId = 2;
+
+    public static final int kFrontRightDrivingCanId = 3;
+    public static final int kFrontRightTurningCanId = 4;
+
+    public static final int kBackRightDrivingCanId = 5;
+    public static final int kBackRightTurningCanId = 6;
+
+    public static final int kBackLeftDrivingCanId = 7;
+    public static final int kBackLeftTurningCanId = 8;
+
+    // ---------------- Chassis geometry ----------------
+    // Distance between the centers of the left and right wheels (meters).
+    public static final double kTrackWidth = 0.60;
+    // Distance between the centers of the front and back wheels (meters).
+    public static final double kWheelBase = 0.68;
+
+    // Module order everywhere in this project is: FL, FR, BL, BR.
+    public static final SwerveDriveKinematics kDriveKinematics =
+        new SwerveDriveKinematics(
+            new Translation2d(kWheelBase / 2, kTrackWidth / 2), // Front Left
+            new Translation2d(kWheelBase / 2, -kTrackWidth / 2), // Front Right
+            new Translation2d(-kWheelBase / 2, kTrackWidth / 2), // Back Left
+            new Translation2d(-kWheelBase / 2, -kTrackWidth / 2)); // Back Right
+
+    // ---------------- Module angular offsets (radians) ----------------
+    // Added to each module's absolute encoder so that "0" means the wheel points toward the
+    // robot's front.
+    //
+    // These are 0 because the old code had no offsets and driving straight (left stick only)
+    // behaved. If, on blocks, a wheel points sideways or backward when you push the left stick
+    // forward, set that module's offset here. REV's MAXSwerve template values (for modules
+    // installed per REV's recommended orientation and zeroed with the jig) are:
+    //   FL = -Math.PI / 2,  FR = 0,  BL = Math.PI,  BR = Math.PI / 2
+    // The SmartDashboard keys "Swerve/<module>/Raw Angle (deg)" help you check this.
+    public static final double kFrontLeftChassisAngularOffset = 0;
+    public static final double kFrontRightChassisAngularOffset = 0;
+    public static final double kBackLeftChassisAngularOffset = 0;
+    public static final double kBackRightChassisAngularOffset = 0;
+
+    // ---------------- Speed limits ----------------
+    // Maximum speeds the drivetrain is allowed to command (not the theoretical free speed).
+    public static final double kMaxSpeedMetersPerSecond = 4.8;
+    public static final double kMaxAngularSpeed = 2 * Math.PI; // radians per second
+
+    // Until a gyro is installed, field-relative driving is unreliable (the heading comes only
+    // from wheel odometry and drifts). Set this to true once the gyro is wired in.
+    public static final boolean kFieldRelativeByDefault = false;
+  }
+
+  public static final class ModuleConstants {
+    // MAXSwerve pinion options: 12T (low), 13T (medium), 14T (high), plus extra-high kits.
+    // CHECK THIS against your modules: it affects speed and odometry distance accuracy.
+    public static final int kDrivingMotorPinionTeeth = 14;
+
+    // NEO Vortex free speed.
+    public static final double kDrivingMotorFreeSpeedRps = 6784.0 / 60.0;
+
+    public static final double kWheelDiameterMeters = 0.0762; // 3 inch MAXSwerve wheel
+    public static final double kWheelCircumferenceMeters = kWheelDiameterMeters * Math.PI;
+
+    // 45 teeth on the wheel's bevel gear, 22 teeth on the first-stage spur gear,
+    // 15 teeth on the bevel pinion.
+    public static final double kDrivingMotorReduction =
+        (45.0 * 22.0) / (kDrivingMotorPinionTeeth * 15.0);
+
+    public static final double kDriveWheelFreeSpeedMps =
+        (kDrivingMotorFreeSpeedRps * kWheelCircumferenceMeters) / kDrivingMotorReduction;
+
+    // Current limits (amps). 50A on the Vortex reduces wheel slip compared to the old 60A.
+    public static final int kDrivingMotorCurrentLimit = 50;
+    public static final int kTurningMotorCurrentLimit = 20;
+  }
+
+  public static final class AutoConstants {
+    // PathPlanner path-following PID gains. Tune these once the robot is driving well.
+    public static final double kTranslationP = 5.0;
+    public static final double kRotationP = 5.0;
+  }
+
+  public static final class VisionConstants {
+    // Placeholder for PhotonVision settings (camera names, robot-to-camera transforms,
+    // standard deviations). See NEXT_STEPS.md.
+  }
+}
