@@ -3,6 +3,7 @@ package frc.robot;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.pathplanner.lib.auto.NamedCommands;
 import edu.wpi.first.hal.HAL;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.simulation.DriverStationSim;
@@ -51,7 +52,7 @@ class RobotStartupTest {
   // Fail instead of hanging forever (e.g. a student's infinite while-loop).
   @Timeout(value = 60, unit = TimeUnit.SECONDS, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
   @SuppressWarnings("deprecation") // robotInit() is still called in case our Robot uses it
-  void robotStartsAndRunsInEveryMode() {
+  void robotStartsAndRunsInEveryMode() throws Exception {
     Robot robot =
         assertDoesNotThrow(
             Robot::new,
@@ -60,6 +61,15 @@ class RobotStartupTest {
     try {
       assertDoesNotThrow(robot::robotInit, "The robot crashed in robotInit().");
       assertDoesNotThrow(robot::simulationInit, "The robot crashed in simulationInit().");
+
+      // Every "named command" an auto uses must be registered in
+      // RobotContainer.registerNamedCommands(), or that part of the auto silently does nothing.
+      for (String name : PathPlannerFilesTest.namedCommandsUsedByAutos()) {
+        assertTrue(
+            NamedCommands.hasCommand(name),
+            "An auto uses the named command \"" + name + "\", but it is not registered in "
+                + "RobotContainer.registerNamedCommands()");
+      }
 
       runMode(robot, "DISABLED", false, false, false, robot::disabledInit, robot::disabledPeriodic);
       runMode(

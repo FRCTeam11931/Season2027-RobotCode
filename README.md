@@ -204,12 +204,18 @@ check with a coach first.
 Every pull request runs the **Build** check on GitHub. It compiles the code **and runs all the tests**.
 If anything fails, the PR shows a red ❌ and **cannot be merged** until it's fixed.
 
-There are two kinds of tests:
+The tests that run on every PR:
 
-| Test | What it checks | File |
+| Test | What it catches | File |
 |---|---|---|
-| **Robot startup (smoke) test** | Starts the whole robot in the simulator and runs Disabled → Auto → Teleop → Test for a few seconds each. Fails if the robot would **crash** — e.g. a `null` subsystem, a broken command in `RobotContainer`, two devices on the same port. | `src/test/java/frc/robot/RobotStartupTest.java` |
-| **Unit tests** | Check that one piece of logic gives the right answer (math, conversions, limits, "is it safe to move the arm?"). | `src/test/java/frc/robot/...Test.java` |
+| **Robot startup (smoke) test** | Starts the whole robot in the simulator and runs Disabled → Auto → Teleop → Test for a few seconds each. Fails if the robot would **crash** (a `null` subsystem, a broken command in `RobotContainer`, two devices on the same port), or if an auto uses a **named command** that isn't registered in `RobotContainer`. | `src/test/java/frc/robot/RobotStartupTest.java` |
+| **Constants checks** | Typos in `Constants.java`: duplicate or out-of-range CAN IDs, inches typed instead of meters, degrees typed instead of radians, a max speed faster than the wheels can go, unsafe current limits. | `src/test/java/frc/robot/ConstantsTest.java` |
+| **Swerve drive tests** | Drives the real `DriveSubsystem` in simulation and checks every wheel's commanded angle and speed: forward, sideways, spinning, field-relative, speed limiting, and the X-lock. Catches swapped modules and wrong directions. | `src/test/java/frc/robot/subsystems/DriveSubsystemTest.java` |
+| **PathPlanner file checks** | Every path and auto in `src/main/deploy/pathplanner` loads, and every path an auto uses exists. | `src/test/java/frc/robot/PathPlannerFilesTest.java` |
+| **Example unit test** | A simple example to copy when you write your own test. | `src/test/java/frc/robot/util/ConversionsTest.java` |
+
+If a constants check fails after you changed a value **on purpose**, confirm the new value with a mentor,
+then update the limit in the test in the same PR and explain why in the PR description.
 
 **Run the tests on your laptop before opening a PR:**
 
