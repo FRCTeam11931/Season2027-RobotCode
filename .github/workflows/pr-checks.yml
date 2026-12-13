@@ -31,4 +31,4 @@ jobs:
             revert
           requireScope: false
           subjectPattern: ^.{3,}$
-          subjectPatternError: Please describe the change after the type, e.g. "feat: add intake subsystem".
+          subjectPatternError: 'Please describe the change after the type, for example "feat: add intake subsystem".'
