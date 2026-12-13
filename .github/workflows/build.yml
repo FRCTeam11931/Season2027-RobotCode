@@ -1,0 +1,35 @@
+# Compiles the robot code on every pull request and push to main.
+# Skips automatically until the WPILib project (build.gradle) has been added.
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check for WPILib project
+        id: check
+        run: |
+          if [ -f build.gradle ]; then echo "exists=true" >> "$GITHUB_OUTPUT"; else echo "exists=false" >> "$GITHUB_OUTPUT"; echo "No build.gradle yet - skipping build."; fi
+
+      # Match this to the Java version the current WPILib season requires.
+      - uses: actions/setup-java@v4
+        if: steps.check.outputs.exists == 'true'
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build robot code
+        if: steps.check.outputs.exists == 'true'
+        run: |
+          chmod +x gradlew
+          ./gradlew build

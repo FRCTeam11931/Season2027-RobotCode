@@ -1,0 +1,34 @@
+# Checks that run on every pull request.
+name: PR Checks
+
+on:
+  pull_request_target:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  pr-title:
+    name: PR title format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: amannn/action-semantic-pull-request@v5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          types: |
+            feat
+            fix
+            tune
+            docs
+            refactor
+            test
+            chore
+            perf
+            build
+            ci
+            revert
+          requireScope: false
+          subjectPattern: ^.{3,}$
+          subjectPatternError: Please describe the change after the type, e.g. "feat: add intake subsystem".

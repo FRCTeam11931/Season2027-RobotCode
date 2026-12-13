@@ -1,0 +1,33 @@
+# WPILib / Gradle (Java)
+.gradle/
+build/
+bin/
+out/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Simulation and logs
+simgui*.json
+networktables.json
+*.wpilog
+*.hoot
+ctre_sim/
+
+# IDEs
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.vscode/*
+!.vscode/settings.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Secrets
+.env
+*.key
