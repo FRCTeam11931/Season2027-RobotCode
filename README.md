@@ -26,7 +26,8 @@ Written in **Java** using **WPILib**.
 ## How this repository works
 
 - The **`main` branch** is the "official" code — the code that goes on the competition robot.
-- **Nobody pushes directly to `main`**, not even coaches. All changes go through a **Pull Request (PR)**.
+- **Nobody pushes directly to `main`.** All changes go through a **Pull Request (PR)**
+  (coaches can override only in an emergency).
 - A coach or programming lead **reviews and approves** every PR before it is merged.
 - Every time a PR is merged, GitHub **automatically records the change** in the version history
   and prepares the next numbered release (v1.0.0, v1.1.0, ...). See [Version history](#version-history-and-releases).
@@ -262,10 +263,13 @@ Useful links: [WPILib Docs](https://docs.wpilib.org) · [Git basics](https://doc
 - **Organization owners** (full admin): manage at
   https://github.com/orgs/FRCTeam11931/people. Keep **at least two owners** at all times so the team never
   loses access if one coach leaves.
-- **Adding students:** *Org → People → Invite member*, then add them to the **Students** team.
-  Students get **Read** (fork + PR) by default; give trusted leads **Write** via the team settings.
-- **Branch protection on `main`:** requires a PR, 1 approving review, and passing checks. Edit under
-  *Repo → Settings → Rules*.
+- **Adding students:** *Org → People → Invite member* with the role **Member**.
+  Members get **Read** access by default (enough to fork and open PRs). To let a trusted student lead push
+  branches directly to the team repo, give them **Write** under *Repo → Settings → Collaborators and teams*.
+- **Branch protection on `main`:** requires a PR, 1 approving review, a passing `build` check, resolved
+  conversations, and linear history. Edit under *Repo → Settings → Branches*.
+- **Merging:** only **Squash and merge** is enabled, so the PR title becomes the commit message that the
+  version history is built from. Fix a bad title before merging.
 - **Releasing:** merge the open `chore(main): release x.y.z` PR. Do this before each event.
 - **Next season:** create a new repo (e.g. `Season2028-RobotCode`) and copy the `.github/` folder,
   `release-please-config.json`, `.release-please-manifest.json` (reset to `0.0.0`), and this README.
