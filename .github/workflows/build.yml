@@ -1,4 +1,6 @@
-# Compiles the robot code on every pull request and push to main.
+# Protects main: compiles the robot code AND runs every unit test in src/test/java,
+# including RobotStartupTest (starts the whole robot in simulation and runs every mode).
+# This job is a REQUIRED check on main - a pull request cannot merge if it fails.
 # Skips automatically until the WPILib project (build.gradle) has been added.
 name: Build
 
@@ -21,15 +23,33 @@ jobs:
         run: |
           if [ -f build.gradle ]; then echo "exists=true" >> "$GITHUB_OUTPUT"; else echo "exists=false" >> "$GITHUB_OUTPUT"; echo "No build.gradle yet - skipping build."; fi
 
-      # Match this to the Java version the current WPILib season requires.
+      # Match this to the Java version the current WPILib season requires (WPILib 2026 = 17).
       - uses: actions/setup-java@v4
         if: steps.check.outputs.exists == 'true'
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Build robot code
+      # Tests need the WPILib simulator, which only runs when desktop support is on.
+      # Turn it on for CI even if someone set it to false in build.gradle.
+      - name: Enable desktop support for tests
+        if: steps.check.outputs.exists == 'true'
+        run: |
+          if grep -q "def includeDesktopSupport = false" build.gradle; then
+            sed -i 's/def includeDesktopSupport = false/def includeDesktopSupport = true/' build.gradle
+            echo "::warning file=build.gradle::includeDesktopSupport is false - enabled it for CI. Set it to true in build.gradle so tests also run on laptops."
+          fi
+
+      - name: Build and run tests
         if: steps.check.outputs.exists == 'true'
         run: |
           chmod +x gradlew
-          ./gradlew build
+          ./gradlew build --console=plain
+
+      - name: Upload test report (open this if tests failed)
+        if: failure() && steps.check.outputs.exists == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: build/reports/tests/test/
+          retention-days: 14
