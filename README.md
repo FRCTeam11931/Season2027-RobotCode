@@ -15,11 +15,12 @@ Written in **Java** using **WPILib**.
 3. [Getting the code: fork and clone](#getting-the-code-fork-and-clone)
 4. [Everyday workflow](#everyday-workflow)
 5. [Writing good pull request titles (this makes our version numbers)](#writing-good-pull-request-titles)
-6. [Building and deploying to the robot](#building-and-deploying-to-the-robot)
-7. [Version history and releases](#version-history-and-releases)
-8. [Rules for students](#rules-for-students)
-9. [Troubleshooting](#troubleshooting)
-10. [For coaches and mentors](#for-coaches-and-mentors)
+6. [Tests: how we keep `main` from breaking](#tests-how-we-keep-main-from-breaking)
+7. [Building and deploying to the robot](#building-and-deploying-to-the-robot)
+8. [Version history and releases](#version-history-and-releases)
+9. [Rules for students](#rules-for-students)
+10. [Troubleshooting](#troubleshooting)
+11. [For coaches and mentors](#for-coaches-and-mentors)
 
 ---
 
@@ -198,6 +199,45 @@ check with a coach first.
 
 ---
 
+## Tests: how we keep `main` from breaking
+
+Every pull request runs the **Build** check on GitHub. It compiles the code **and runs all the tests**.
+If anything fails, the PR shows a red ❌ and **cannot be merged** until it's fixed.
+
+There are two kinds of tests:
+
+| Test | What it checks | File |
+|---|---|---|
+| **Robot startup (smoke) test** | Starts the whole robot in the simulator and runs Disabled → Auto → Teleop → Test for a few seconds each. Fails if the robot would **crash** — e.g. a `null` subsystem, a broken command in `RobotContainer`, two devices on the same port. | `src/test/java/frc/robot/RobotStartupTest.java` |
+| **Unit tests** | Check that one piece of logic gives the right answer (math, conversions, limits, "is it safe to move the arm?"). | `src/test/java/frc/robot/...Test.java` |
+
+**Run the tests on your laptop before opening a PR:**
+
+```bash
+./gradlew test
+```
+
+(or **WPILib menu → Test Robot Code**). `./gradlew build` also runs them.
+
+**Writing your own unit test** — copy the example in
+[`src/test/java/frc/robot/util/ConversionsTest.java`](src/test/java/frc/robot/util/ConversionsTest.java):
+
+1. Put the test in `src/test/java`, in the **same package** as the code it tests, named `<ClassName>Test.java`.
+2. Add a method with `@Test` whose name says what it checks, e.g. `armCannotGoPastMaxAngle()`.
+3. Call your code with known inputs and check the answer with `assertEquals(expected, actual, 1e-9)`,
+   `assertTrue(...)`, or `assertThrows(...)`.
+
+**Rule of thumb:** if you add logic that does math or makes a decision, add a test for it.
+
+**If the Build check fails on your PR:** click **Details** next to the ❌, scroll to the first red error, and
+look for the line `frc.robot....` — that's where the problem is. For test failures, the **test-report**
+download at the bottom of the run's *Summary* page shows exactly which test failed and why.
+
+> Tests can't catch everything (wiring, motor direction, PID tuning). Always test on the real robot with
+> a mentor before a competition.
+
+---
+
 ## Building and deploying to the robot
 
 1. Connect to the robot (USB, Ethernet, or robot Wi-Fi).
@@ -251,7 +291,9 @@ See all releases at https://github.com/FRCTeam11931/Season2027-RobotCode/release
 | "Your branch is behind" | `git pull upstream main` |
 | Merge conflict | Open the conflicted file in VS Code, choose *Accept Current / Incoming / Both*, save, then `git add .` and `git commit`. Ask a mentor if unsure. |
 | PR title check failed ❌ | Edit the PR title on GitHub to start with `feat:`, `fix:`, etc. |
-| Build check failed ❌ | Click **Details** next to the check to see the error, fix it, commit, and push. |
+| Build check failed ❌ | Click **Details** next to the check to see the error, fix it, commit, and push. See [Tests](#tests-how-we-keep-main-from-breaking). |
+| "This branch is out-of-date with the base branch" | Someone else merged first. Click **Update branch** on the PR (or `git pull upstream main` then `git push`), and the checks re-run. |
+| Tests fail with `HAL` / `UnsatisfiedLinkError` on your laptop | In `build.gradle`, set `def includeDesktopSupport = true`. |
 | I committed to `main` on my fork by accident | `git branch my-new-branch` then `git reset --hard upstream/main` — ask a mentor first. |
 
 Useful links: [WPILib Docs](https://docs.wpilib.org) · [Git basics](https://docs.github.com/en/get-started/using-git/about-git) · [Chief Delphi](https://www.chiefdelphi.com)
@@ -266,8 +308,14 @@ Useful links: [WPILib Docs](https://docs.wpilib.org) · [Git basics](https://doc
 - **Adding students:** *Org → People → Invite member* with the role **Member**.
   Members get **Read** access by default (enough to fork and open PRs). To let a trusted student lead push
   branches directly to the team repo, give them **Write** under *Repo → Settings → Collaborators and teams*.
-- **Branch protection on `main`:** requires a PR, 1 approving review, a passing `build` check, resolved
-  conversations, and linear history. Edit under *Repo → Settings → Branches*.
+- **Branch protection on `main`:** requires a PR, 1 approving review, a passing `build` check (compile +
+  all tests), branches **up to date with `main`** before merging, resolved conversations, and linear
+  history. Edit under *Repo → Settings → Branches*.
+- **At kickoff — adding the WPILib project:** in WPILib VS Code, *Create a new project* → Java →
+  *Command Robot*, team 11931, into a temporary folder. Copy everything **except** `src/test` and
+  `src/main/java/frc/robot/util` (already in this repo) into the repo root, keeping package `frc.robot`
+  and class `Robot`. Then in `build.gradle` set `def includeDesktopSupport = true` (needed for the
+  tests) and open it as the first PR. The Build check starts compiling and testing from then on.
 - **Merging:** only **Squash and merge** is enabled, so the PR title becomes the commit message that the
   version history is built from. Fix a bad title before merging.
 - **Releasing:** merge the open `chore(main): release x.y.z` PR. Do this before each event.

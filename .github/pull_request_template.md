@@ -4,7 +4,8 @@
 <!-- Describe what you changed and why. -->
 
 ## How was it tested?
-- [ ] Code builds (`./gradlew build` or WPILib → Build Robot Code)
+- [ ] Code builds and tests pass (`./gradlew build` or WPILib → Build Robot Code)
+- [ ] Added or updated unit tests for new logic (see `src/test/java/frc/robot/util/ConversionsTest.java`)
 - [ ] Tested in simulation
 - [ ] Tested on the robot (with a mentor present)
 - [ ] Not tested yet (explain why)
