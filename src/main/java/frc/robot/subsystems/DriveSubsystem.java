@@ -225,6 +225,19 @@ public class DriveSubsystem extends SubsystemBase {
     return DriveConstants.kDriveKinematics.toChassisSpeeds(getModuleStates());
   }
 
+  /**
+   * The speed and angle each module was last told to reach, in FL, FR, BL, BR order
+   * (chassis-relative, after speed limiting). Read-only; used by the unit tests.
+   */
+  public SwerveModuleState[] getDesiredModuleStates() {
+    return new SwerveModuleState[] {
+      m_frontLeft.getDesiredState(),
+      m_frontRight.getDesiredState(),
+      m_backLeft.getDesiredState(),
+      m_backRight.getDesiredState()
+    };
+  }
+
   private SwerveModuleState[] getModuleStates() {
     return new SwerveModuleState[] {
       m_frontLeft.getState(), m_frontRight.getState(), m_backLeft.getState(), m_backRight.getState()

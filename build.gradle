@@ -78,6 +78,9 @@ dependencies {
 test {
     useJUnitPlatform()
     systemProperty 'junit.jupiter.extensions.autodetection.enabled', 'true'
+    // Run each test class in its own JVM. Motor controllers (REVLib) can only be created once
+    // per CAN ID per process, so tests that each build the robot or a subsystem need this.
+    forkEvery = 1
 }
 
 // Simulation configuration (e.g. environment variables).
