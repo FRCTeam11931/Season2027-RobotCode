@@ -21,18 +21,22 @@ public final class Constants {
 
     // Stick values inside this band are treated as zero. Outside it, the output is rescaled so
     // it starts smoothly from 0 instead of jumping (MathUtil.applyDeadband).
-    // Raise this if your controller drifts.
-    public static final double kDriveDeadband = 0.1;
+    // Raise this if your controller drifts (robot creeps with hands off the sticks).
+    // 0.1 still let stick drift through, so it is now 0.15. Keep it under 0.3 or the sticks
+    // feel dead.
+    public static final double kDriveDeadband = 0.15;
 
     // Fraction of the robot's max speed the driver can command (0.75 = 75%, same as before).
     public static final double kTeleopSpeedScale = 0.75;
     public static final double kTeleopRotationScale = 0.75;
 
-    // Joystick slew rate limits, in "stick units per second". 3.0 means going from 0 to full
-    // stick takes ~0.33 s. This is what stops the wheels from chirping/skipping when you
-    // reverse direction. Lower = smoother but less responsive.
-    public static final double kTranslationSlewRate = 3.0;
-    public static final double kRotationSlewRate = 3.0;
+    // Joystick slew rate limits (acceleration limits), in "stick units per second".
+    // Time from 0 to full stick = 1 / rate:  3.0 -> ~0.33 s,  2.0 -> 0.5 s,  1.5 -> ~0.67 s.
+    // This is what stops the wheels from sliding/chirping when you start, stop, or reverse.
+    // Lower = smoother, less sliding, but less responsive.
+    // 3.0 still slid, so both are now 2.0. If it still slides, try 1.5.
+    public static final double kTranslationSlewRate = 2.0;
+    public static final double kRotationSlewRate = 2.0;
   }
 
   public static final class DriveConstants {
