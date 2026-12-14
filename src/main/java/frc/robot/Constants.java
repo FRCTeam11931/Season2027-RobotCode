@@ -78,6 +78,19 @@ public final class Constants {
     public static final double kBackLeftChassisAngularOffset = 0;
     public static final double kBackRightChassisAngularOffset = 0;
 
+    // ---------------- Drive motor inversion (per module) ----------------
+    // If a wheel spins the WRONG WAY when you push the left stick forward (on blocks, with the
+    // wheel pointing forward), flip that module's value below: false <-> true.
+    //
+    // Before flipping one, check that the wheel is actually pointing forward. A wheel turned
+    // 180 degrees also looks "reversed"; that is fixed with the angular offsets above instead.
+    //
+    // Inverting the motor also inverts its built-in encoder, so odometry stays correct.
+    public static final boolean kFrontLeftDrivingInverted = true; // reversed on the robot
+    public static final boolean kFrontRightDrivingInverted = false;
+    public static final boolean kBackLeftDrivingInverted = false;
+    public static final boolean kBackRightDrivingInverted = true; // reversed on the robot
+
     // ---------------- Speed limits ----------------
     // Maximum speeds the drivetrain is allowed to command (not the theoretical free speed).
     public static final double kMaxSpeedMetersPerSecond = 4.8;

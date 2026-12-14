@@ -9,6 +9,7 @@ import com.revrobotics.spark.SparkClosedLoopController;
 import com.revrobotics.spark.SparkFlex;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
+import com.revrobotics.spark.config.SparkFlexConfig;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.kinematics.SwerveModulePosition;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
@@ -32,8 +33,11 @@ public class MAXSwerveModule {
    * @param drivingCANId CAN ID of the SPARK Flex driving motor
    * @param turningCANId CAN ID of the SPARK MAX turning motor
    * @param chassisAngularOffset radians added so that 0 points toward the robot's front
+   * @param drivingInverted true if this module's drive motor spins backward (see
+   *     DriveConstants "Drive motor inversion")
    */
-  public MAXSwerveModule(int drivingCANId, int turningCANId, double chassisAngularOffset) {
+  public MAXSwerveModule(
+      int drivingCANId, int turningCANId, double chassisAngularOffset, boolean drivingInverted) {
     m_drivingSpark = new SparkFlex(drivingCANId, MotorType.kBrushless);
     m_turningSpark = new SparkMax(turningCANId, MotorType.kBrushless);
 
@@ -45,8 +49,12 @@ public class MAXSwerveModule {
 
     // kResetSafeParameters does NOT erase the absolute encoder zero ("Duty Cycle Offset")
     // that was set with the REV Hardware Client and calibration jig.
+    // Start from the shared driving config, then set this module's own inversion.
+    SparkFlexConfig drivingConfig = new SparkFlexConfig();
+    drivingConfig.apply(Configs.MAXSwerveModule.drivingConfig).inverted(drivingInverted);
+
     m_drivingSpark.configure(
-        Configs.MAXSwerveModule.drivingConfig,
+        drivingConfig,
         ResetMode.kResetSafeParameters,
         PersistMode.kPersistParameters);
     m_turningSpark.configure(
