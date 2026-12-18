@@ -30,25 +30,29 @@ public class DriveSubsystem extends SubsystemBase {
       new MAXSwerveModule(
           DriveConstants.kFrontLeftDrivingCanId,
           DriveConstants.kFrontLeftTurningCanId,
-          DriveConstants.kFrontLeftChassisAngularOffset);
+          DriveConstants.kFrontLeftChassisAngularOffset,
+          DriveConstants.kFrontLeftDrivingInverted);
 
   private final MAXSwerveModule m_frontRight =
       new MAXSwerveModule(
           DriveConstants.kFrontRightDrivingCanId,
           DriveConstants.kFrontRightTurningCanId,
-          DriveConstants.kFrontRightChassisAngularOffset);
+          DriveConstants.kFrontRightChassisAngularOffset,
+          DriveConstants.kFrontRightDrivingInverted);
 
   private final MAXSwerveModule m_backLeft =
       new MAXSwerveModule(
           DriveConstants.kBackLeftDrivingCanId,
           DriveConstants.kBackLeftTurningCanId,
-          DriveConstants.kBackLeftChassisAngularOffset);
+          DriveConstants.kBackLeftChassisAngularOffset,
+          DriveConstants.kBackLeftDrivingInverted);
 
   private final MAXSwerveModule m_backRight =
       new MAXSwerveModule(
           DriveConstants.kBackRightDrivingCanId,
           DriveConstants.kBackRightTurningCanId,
-          DriveConstants.kBackRightChassisAngularOffset);
+          DriveConstants.kBackRightChassisAngularOffset,
+          DriveConstants.kBackRightDrivingInverted);
 
   // ---------------- Heading ----------------
   // TODO(gyro): Until the gyro arrives, heading is estimated by integrating wheel odometry.
@@ -78,8 +82,9 @@ public class DriveSubsystem extends SubsystemBase {
 
   private void configurePathPlanner() {
     try {
-      // Reads src/main/deploy/pathplanner/settings.json, which the PathPlanner app creates when
-      // you fill in Settings -> Robot Config. Until that file exists, autos are disabled.
+      // Reads src/main/deploy/pathplanner/settings.json (PathPlanner app -> Settings -> Robot
+      // Config). If that file is missing or broken, autos are disabled and the dashboard's
+      // Auto Chooser only offers "None (PathPlanner not configured)".
       RobotConfig config = RobotConfig.fromGUISettings();
 
       AutoBuilder.configure(

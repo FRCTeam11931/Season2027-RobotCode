@@ -21,18 +21,23 @@ public final class Constants {
 
     // Stick values inside this band are treated as zero. Outside it, the output is rescaled so
     // it starts smoothly from 0 instead of jumping (MathUtil.applyDeadband).
-    // Raise this if your controller drifts.
-    public static final double kDriveDeadband = 0.1;
+    // Raise this if your controller drifts (robot creeps with hands off the sticks).
+    // 0.1 still let stick drift through, so it is now 0.15. Keep it under 0.3 or the sticks
+    // feel dead.
+    public static final double kDriveDeadband = 0.15;
 
     // Fraction of the robot's max speed the driver can command (0.75 = 75%, same as before).
     public static final double kTeleopSpeedScale = 0.75;
     public static final double kTeleopRotationScale = 0.75;
 
-    // Joystick slew rate limits, in "stick units per second". 3.0 means going from 0 to full
-    // stick takes ~0.33 s. This is what stops the wheels from chirping/skipping when you
-    // reverse direction. Lower = smoother but less responsive.
-    public static final double kTranslationSlewRate = 3.0;
-    public static final double kRotationSlewRate = 3.0;
+    // Joystick slew rate limits (acceleration limits), in "stick units per second".
+    // Time from 0 to full stick = 1 / rate:  3.0 -> ~0.33 s,  2.0 -> 0.5 s,  1.5 -> ~0.67 s.
+    // This is what stops the wheels from sliding/chirping when you start, stop, or reverse.
+    // Lower = smoother, less sliding, but less responsive.
+    // History: 3.0 slid, 2.0 still slid, now 0.5 (2 s to full stick). Raise toward 1.0 if the
+    // robot feels too sluggish. These only affect driver control, not autonomous paths.
+    public static final double kTranslationSlewRate = .5;
+    public static final double kRotationSlewRate = .5;
   }
 
   public static final class DriveConstants {
@@ -77,6 +82,19 @@ public final class Constants {
     public static final double kFrontRightChassisAngularOffset = 0;
     public static final double kBackLeftChassisAngularOffset = 0;
     public static final double kBackRightChassisAngularOffset = 0;
+
+    // ---------------- Drive motor inversion (per module) ----------------
+    // If a wheel spins the WRONG WAY when you push the left stick forward (on blocks, with the
+    // wheel pointing forward), flip that module's value below: false <-> true.
+    //
+    // Before flipping one, check that the wheel is actually pointing forward. A wheel turned
+    // 180 degrees also looks "reversed"; that is fixed with the angular offsets above instead.
+    //
+    // Inverting the motor also inverts its built-in encoder, so odometry stays correct.
+    public static final boolean kFrontLeftDrivingInverted = true; // reversed on the robot
+    public static final boolean kFrontRightDrivingInverted = false;
+    public static final boolean kBackLeftDrivingInverted = false;
+    public static final boolean kBackRightDrivingInverted = true; // reversed on the robot
 
     // ---------------- Speed limits ----------------
     // Maximum speeds the drivetrain is allowed to command (not the theoretical free speed).

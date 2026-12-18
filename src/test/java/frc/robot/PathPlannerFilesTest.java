@@ -1,12 +1,14 @@
 package frc.robot;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pathplanner.lib.commands.PathPlannerAuto;
+import com.pathplanner.lib.config.RobotConfig;
 import com.pathplanner.lib.path.PathPlannerPath;
 import java.io.File;
 import java.io.IOException;
@@ -16,6 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DynamicTest;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
 
 /**
@@ -33,6 +36,23 @@ class PathPlannerFilesTest {
   private static final Path AUTOS_DIR = PATHPLANNER_DIR.resolve("autos");
 
   private static final ObjectMapper JSON = new ObjectMapper();
+
+  /**
+   * Without a valid settings.json, PathPlanner is never configured and the robot silently has
+   * NO autos (the chooser only shows "None").
+   */
+  @Test
+  void robotConfigLoads() {
+    assertTrue(
+        Files.exists(PATHPLANNER_DIR.resolve("settings.json")),
+        "pathplanner/settings.json is missing: open the PathPlanner app, Settings -> Robot Config");
+    RobotConfig config =
+        assertDoesNotThrow(
+            RobotConfig::fromGUISettings,
+            "pathplanner/settings.json could not be read by PathPlannerLib");
+    assertTrue(config.isHolonomic, "settings.json must be in holonomic (swerve) mode");
+    assertEquals(4, config.numModules, "settings.json should describe 4 swerve modules");
+  }
 
   @TestFactory
   Stream<DynamicTest> everyPathLoads() throws IOException {
