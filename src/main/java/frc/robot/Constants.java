@@ -34,9 +34,10 @@ public final class Constants {
     // Time from 0 to full stick = 1 / rate:  3.0 -> ~0.33 s,  2.0 -> 0.5 s,  1.5 -> ~0.67 s.
     // This is what stops the wheels from sliding/chirping when you start, stop, or reverse.
     // Lower = smoother, less sliding, but less responsive.
-    // 3.0 still slid, so both are now 2.0. If it still slides, try 1.5.
-    public static final double kTranslationSlewRate = 2.0;
-    public static final double kRotationSlewRate = 2.0;
+    // History: 3.0 slid, 2.0 still slid, now 0.5 (2 s to full stick). Raise toward 1.0 if the
+    // robot feels too sluggish. These only affect driver control, not autonomous paths.
+    public static final double kTranslationSlewRate = .5;
+    public static final double kRotationSlewRate = .5;
   }
 
   public static final class DriveConstants {

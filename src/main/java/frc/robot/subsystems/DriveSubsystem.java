@@ -82,8 +82,9 @@ public class DriveSubsystem extends SubsystemBase {
 
   private void configurePathPlanner() {
     try {
-      // Reads src/main/deploy/pathplanner/settings.json, which the PathPlanner app creates when
-      // you fill in Settings -> Robot Config. Until that file exists, autos are disabled.
+      // Reads src/main/deploy/pathplanner/settings.json (PathPlanner app -> Settings -> Robot
+      // Config). If that file is missing or broken, autos are disabled and the dashboard's
+      // Auto Chooser only offers "None (PathPlanner not configured)".
       RobotConfig config = RobotConfig.fromGUISettings();
 
       AutoBuilder.configure(
